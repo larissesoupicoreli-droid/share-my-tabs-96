@@ -285,6 +285,44 @@ export type Database = {
           },
         ]
       }
+      fatura_responsavel_pagamentos: {
+        Row: {
+          cartao_id: string
+          created_at: string
+          created_by: string
+          data_pagamento: string
+          id: string
+          mes_referencia: string
+          responsavel_key: string
+        }
+        Insert: {
+          cartao_id: string
+          created_at?: string
+          created_by?: string
+          data_pagamento?: string
+          id?: string
+          mes_referencia: string
+          responsavel_key: string
+        }
+        Update: {
+          cartao_id?: string
+          created_at?: string
+          created_by?: string
+          data_pagamento?: string
+          id?: string
+          mes_referencia?: string
+          responsavel_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fatura_responsavel_pagamentos_cartao_id_fkey"
+            columns: ["cartao_id"]
+            isOneToOne: false
+            referencedRelation: "cartoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       finance_read_members: {
         Row: {
           user_id: string

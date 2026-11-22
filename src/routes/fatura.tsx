@@ -15,6 +15,8 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { readAllPages } from "@/lib/readAllPages";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -54,6 +56,31 @@ function FaturaPage() {
   const { data: rateios = [] } = useQuery(rateiosQuery);
   const { data: categorias = [] } = useQuery(categoriasQuery);
 
+  const { data: pagamentosResp = [] } = useQuery({
+    queryKey: ["fatura_responsavel_pagamentos"],
+    queryFn: () =>
+      readAllPages<{ id: string; cartao_id: string; mes_referencia: string; responsavel_key: string; data_pagamento: string }>(
+        (from, to) => supabase.from("fatura_responsavel_pagamentos").select("*").order("id").range(from, to),
+      ),
+  });
+
+  const togglePago = useMutation({
+    mutationFn: async ({ key, pagoId }: { key: string; pagoId?: string }) => {
+      if (pagoId) {
+        const { error } = await supabase.from("fatura_responsavel_pagamentos").delete().eq("id", pagoId);
+        if (error) throw new Error(error.message);
+        return;
+      }
+      if (!cartao) return;
+      const { error } = await supabase
+        .from("fatura_responsavel_pagamentos")
+        .insert({ cartao_id: cartao.id, mes_referencia: mes, responsavel_key: key });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["fatura_responsavel_pagamentos"] }),
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const excluir = useMutation({
     mutationFn: async ({ id, compraId, tudo }: { id: string; compraId: string; tudo: boolean }) => {
       if (!tudo) {
@@ -92,10 +119,10 @@ function FaturaPage() {
   );
 
   const porPessoa = useMemo(() => {
-    const map = new Map<string, { nome: string; total: number; itens: number }>();
+    const map = new Map<string, { key: string; nome: string; total: number; itens: number }>();
     for (const s of shares) {
       const key = s.responsavel_id ?? "sem";
-      const cur = map.get(key) ?? { nome: nomeResp(s.responsavel_id), total: 0, itens: 0 };
+      const cur = map.get(key) ?? { key, nome: nomeResp(s.responsavel_id), total: 0, itens: 0 };
       cur.total += s.valor;
       cur.itens += 1;
       map.set(key, cur);
@@ -173,10 +200,21 @@ function FaturaPage() {
           {porPessoa.length === 0 ? (
             <p className="p-6 text-sm text-muted-foreground">Nenhum lançamento nesta fatura.</p>
           ) : (
-            porPessoa.map((p) => (
-              <div key={p.nome} className="flex items-center gap-4 p-4">
+            porPessoa.map((p) => {
+              const pago = pagamentosResp.find(
+                (x) => x.cartao_id === cartao?.id && x.mes_referencia === mes && x.responsavel_key === p.key,
+              );
+              return (
+              <div key={p.key} className="flex items-center gap-4 p-4">
+                <Checkbox
+                  aria-label={`Marcar ${p.nome} como pago`}
+                  checked={!!pago}
+                  disabled={togglePago.isPending}
+                  onCheckedChange={() => togglePago.mutate({ key: p.key, pagoId: pago?.id })}
+                />
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium">{p.nome}</p>
+                  <p className={`font-medium ${pago ? "text-muted-foreground line-through" : ""}`}>{p.nome}</p>
+                  {pago ? <p className="text-xs text-primary">Pago em {dateLabel(pago.data_pagamento)}</p> : null}
                   <p className="text-xs text-muted-foreground">
                     {p.itens} lançamento{p.itens > 1 ? "s" : ""}
                   </p>
@@ -194,7 +232,8 @@ function FaturaPage() {
                   </p>
                 </div>
               </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>
