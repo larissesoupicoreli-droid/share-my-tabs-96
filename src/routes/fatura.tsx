@@ -65,7 +65,7 @@ function FaturaPage() {
   });
 
   const togglePago = useMutation({
-    mutationFn: async ({ key, pagoId }: { key: string; pagoId?: string }) => {
+    mutationFn: async ({ key, pagoId }: { key: string; pagoId?: string | undefined }) => {
       if (pagoId) {
         const { error } = await supabase.from("fatura_responsavel_pagamentos").delete().eq("id", pagoId);
         if (error) throw new Error(error.message);
