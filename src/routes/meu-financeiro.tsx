@@ -6,7 +6,8 @@ import { MonthPicker } from "@/components/app/MonthPicker";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/useSession";
 import { cartoesQuery, categoriasQuery, comprasQuery, parcelasQuery, rateiosQuery, responsaveisQuery, shareRows } from "@/lib/data";
-import { addMonths, currentMonthKey, dateLabel, money, shortMonthLabel } from "@/lib/finance";
+import { addMonths, dateLabel, money, shortMonthLabel } from "@/lib/finance";
+import { useMesAtivo } from "@/hooks/useMesAtivo";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/meu-financeiro")({
 
 function MeuFinanceiro() {
   const { user } = useSession();
-  const [mes, setMes] = useState(currentMonthKey());
+  const [mes, setMes] = useMesAtivo();
   const [respId, setRespId] = useState("");
 
   const { data: responsaveis = [] } = useQuery(responsaveisQuery);

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useMesAtivo } from "@/hooks/useMesAtivo";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";
@@ -13,7 +14,7 @@ import {
   responsaveisQuery,
   shareRows,
 } from "@/lib/data";
-import { currentMonthKey, money, monthLabel } from "@/lib/finance";
+import { money, monthLabel } from "@/lib/finance";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -34,7 +35,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Dashboard() {
-  const [mes, setMes] = useState(currentMonthKey());
+  const [mes, setMes] = useMesAtivo();
   const { data: cartoes = [] } = useQuery(cartoesQuery);
   const { data: responsaveis = [] } = useQuery(responsaveisQuery);
   const { data: categorias = [] } = useQuery(categoriasQuery);

@@ -1,11 +1,25 @@
-// Guarda o último mês selecionado em uma tela com seletor de mês (fatura, compras),
-// para pré-preencher a "Fatura de referência" ao abrir "Nova compra".
-let mesAtivo: string | null = null;
+// Guarda o mês da navegação nesta guia, inclusive após recarregar a página.
+const STORAGE_KEY = "cartoes-faturas:mes-ativo";
+
+export function mesValido(mes: string | null): mes is string {
+  return mes !== null && /^\d{4}-(0[1-9]|1[0-2])-01$/.test(mes);
+}
 
 export function setMesAtivo(mes: string) {
-  mesAtivo = mes;
+  if (typeof window === "undefined" || !mesValido(mes)) return;
+  try {
+    window.sessionStorage.setItem(STORAGE_KEY, mes);
+  } catch {
+    // A navegação continua funcionando quando o navegador bloqueia armazenamento.
+  }
 }
 
 export function getMesAtivo() {
-  return mesAtivo;
+  if (typeof window === "undefined") return null;
+  try {
+    const mes = window.sessionStorage.getItem(STORAGE_KEY);
+    return mesValido(mes) ? mes : null;
+  } catch {
+    return null;
+  }
 }

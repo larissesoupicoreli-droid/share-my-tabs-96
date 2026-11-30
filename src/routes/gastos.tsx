@@ -14,7 +14,8 @@ import { carroParcelasQuery, parcelaStatus } from "@/lib/carro";
 import { Link } from "@tanstack/react-router";
 import { cartoesQuery, comprasQuery, parcelasQuery, rateiosQuery, responsaveisQuery, shareRows } from "@/lib/data";
 import { gastoCategoriasQuery, gastosQuery, meuPerfilQuery, paymentLabel } from "@/lib/gastos";
-import { currentMonthKey, dateLabel, money, monthLabel } from "@/lib/finance";
+import { dateLabel, money, monthLabel } from "@/lib/finance";
+import { useMesAtivo } from "@/hooks/useMesAtivo";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -51,7 +52,7 @@ export const Route = createFileRoute("/gastos")({
 function GastosPage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const [mes, setMes] = useState(currentMonthKey());
+  const [mes, setMes] = useMesAtivo();
   const [filtro, setFiltro] = useState("todas");
   const [ordem, setOrdem] = useState<"asc" | "desc">("asc");
 
