@@ -43,6 +43,13 @@
       "when": 1795381465364,
       "tag": "0005_fatura_responsavel_pagamentos",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798481890904,
+      "tag": "0006_finance_permissions_and_receipts",
+      "breakpoints": true
     }
   ]
 }

@@ -30,6 +30,7 @@ export type Database = {
           updated_at: string
           valor_total: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -76,6 +77,7 @@ export type Database = {
           total: number
           valor_previsto: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data_pagamento?: string | null
@@ -125,6 +127,7 @@ export type Database = {
           titular_id: string | null
           ultimos4: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           banco?: string | null
@@ -165,6 +168,7 @@ export type Database = {
           id: string
           nome: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -194,6 +198,7 @@ export type Database = {
           tipo: Database["public"]["Enums"]["purchase_type"]
           valor_total: number
         }
+        ComputedFields: never
         Insert: {
           cancelada?: boolean
           cartao_id: string
@@ -259,6 +264,7 @@ export type Database = {
           id: string
           mes_referencia: string
         }
+        ComputedFields: never
         Insert: {
           cartao_id: string
           created_at?: string
@@ -295,6 +301,7 @@ export type Database = {
           mes_referencia: string
           responsavel_key: string
         }
+        ComputedFields: never
         Insert: {
           cartao_id: string
           created_at?: string
@@ -323,15 +330,86 @@ export type Database = {
           },
         ]
       }
+      finance_area_permissions: {
+        Row: {
+          area: string
+          created_at: string
+          granted_by: string | null
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          area: string
+          created_at?: string
+          granted_by?: string | null
+          id?: string
+          user_id: string
+        }
+        Update: {
+          area?: string
+          created_at?: string
+          granted_by?: string | null
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_area_permissions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       finance_read_members: {
         Row: {
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           user_id: string
         }
         Update: {
           user_id?: string
+        }
+        Relationships: []
+      }
+      financeiro_anexos: {
+        Row: {
+          created_at: string
+          created_by: string
+          entity_id: string
+          entity_type: string
+          file_name: string
+          file_path: string
+          id: string
+          mime_type: string
+          size_bytes: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          entity_id: string
+          entity_type: string
+          file_name: string
+          file_path: string
+          id?: string
+          mime_type: string
+          size_bytes: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          entity_id?: string
+          entity_type?: string
+          file_name?: string
+          file_path?: string
+          id?: string
+          mime_type?: string
+          size_bytes?: number
         }
         Relationships: []
       }
@@ -341,6 +419,7 @@ export type Database = {
           id: string
           nome: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -371,6 +450,7 @@ export type Database = {
           updated_at: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           categoria_id?: string | null
           created_at?: string
@@ -437,6 +517,7 @@ export type Database = {
           total: number
           valor: number
         }
+        ComputedFields: never
         Insert: {
           cartao_id: string
           categoria_id?: string | null
@@ -506,6 +587,7 @@ export type Database = {
           pode_lancar: boolean
           responsavel_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -542,6 +624,7 @@ export type Database = {
           responsavel_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           compra_id: string
           created_at?: string
@@ -590,6 +673,7 @@ export type Database = {
           updated_at: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -632,6 +716,7 @@ export type Database = {
           id: string
           nome: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           cor?: string
@@ -654,6 +739,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -671,7 +757,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      can_read_shared_finances: { Args: never; Returns: boolean }
+      can_read_shared_finances: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

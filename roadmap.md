@@ -1,10 +1,11 @@
 # Roadmap
 
-- [x] Corrigir leitura completa das parcelas e demais registros financeiros
-- [x] Validar totais e sincronização de gastos, receitas e cartões na conta da Larisse
-
-- [x] Separar data da compra do mês/fatura de referência (campo próprio, editável)
-- [x] Adicionar "Rolê" como opção de responsável ao salvar a compra
-- [x] Permitir criar gastos recorrentes por uma quantidade definida de meses
-- [x] Adicionar recebíveis mensais com status recebido ou a receber
-- [x] Incluir receitas, despesas e saldo no fechamento mensal da Larisse
+- [ ] Modernizar o visual e a experiência no computador e no celular
+- [ ] Validar o rateio em todos os fechamentos
+- [ ] Substituir a liberação pelo nome por permissões por conta
+- [ ] Adicionar central de lembretes de vencimentos
+- [ ] Permitir anexar comprovantes e notas
+- [ ] Permitir editar uma recorrência só no mês ou nos meses seguintes
+- [ ] Importar faturas em PDF com revisão e prevenção de duplicidades
+- [ ] Criar relatórios e visão anual
+- [ ] Adicionar exportações em CSV, PDF e cópia de segurança
