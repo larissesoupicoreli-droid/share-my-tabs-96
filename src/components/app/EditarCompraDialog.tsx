@@ -1,3 +1,4 @@
+import { AnexosDialog } from "./AnexosDialog";
 import { parseValor } from "@/lib/finance";
 import { resolveResponsabilidade } from "@/lib/responsabilidade";
 import { useMemo, useState } from "react";
@@ -255,6 +256,7 @@ export function EditarCompraDialog({
           </div>
         ) : null}
 
+        <div className="flex items-center gap-2"><AnexosDialog entityType="compra" entityId={compra.id} /><span className="text-xs text-muted-foreground">Comprovantes desta compra</span></div>
         <Button onClick={() => salvar.mutate()} disabled={salvar.isPending}>
           {salvar.isPending ? "Salvando…" : "Salvar alterações"}
         </Button>

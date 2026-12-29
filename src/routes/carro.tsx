@@ -1,3 +1,5 @@
+import { useFinanceAccess } from "@/hooks/useFinanceAccess";
+import { AnexosDialog } from "@/components/app/AnexosDialog";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -48,10 +50,10 @@ const STATUS_LABEL: Record<CarroParcelaStatus, string> = {
 
 const statusClass = (s: CarroParcelaStatus) =>
   s === "pago"
-    ? "bg-chart-2/15 text-chart-2"
+    ? "status-paid"
     : s === "atrasado"
       ? "bg-destructive/15 text-destructive"
-      : "bg-secondary text-muted-foreground";
+      : "status-pending";
 
 function CarroPage() {
   const qc = useQueryClient();
@@ -59,10 +61,11 @@ function CarroPage() {
   const hoje = new Date().toISOString().slice(0, 10);
 
   const { data: perfil, isLoading: perfilLoading } = useQuery(meuPerfilQuery);
-  const isLarisse = (perfil?.nome ?? "").trim().toLowerCase().startsWith("larisse");
+  const access = useFinanceAccess();
+  const isLarisse = access.carro;
   useEffect(() => {
-    if (!perfilLoading && perfil && !isLarisse) navigate({ to: "/" });
-  }, [perfilLoading, perfil, isLarisse, navigate]);
+    if (access.ready && !isLarisse) navigate({ to: "/" });
+  }, [access.ready, isLarisse, navigate]);
 
   const { data: objetivos = [] } = useQuery(carroObjetivosQuery);
   const { data: todasParcelas = [] } = useQuery(carroParcelasQuery);
@@ -109,6 +112,8 @@ function CarroPage() {
       patch: { pago, data_pagamento: pago ? (p.data_pagamento ?? hoje) : null },
     });
 
+  if (!access.ready || !isLarisse) return <div className="p-8 text-muted-foreground">Carregando…</div>;
+
   if (!objetivo) {
     return (
       <AppShell title="Meu Carro 🚗" subtitle="Acompanhamento da quitação do veículo">
@@ -133,7 +138,7 @@ function CarroPage() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Progresso da quitação</p>
-              <p className="num mt-1 text-3xl font-semibold">{r.percentual.toFixed(1)}%</p>
+              <p className="num mt-1 text-5xl font-semibold text-primary">{r.percentual.toFixed(1)}%</p>
               <p className="num mt-1 text-sm text-muted-foreground">
                 {money(r.totalPago)} pagos de {money(r.total)} · {r.pagasCount}/{r.totalCount} parcelas
               </p>
@@ -238,6 +243,7 @@ function CarroPage() {
                         <span className={`rounded-full px-2 py-0.5 text-xs ${statusClass(st)}`}>
                           {STATUS_LABEL[st]}
                         </span>
+                        <AnexosDialog entityType="carro_parcela" entityId={p.id} />
                       </div>
                       <p className="num mt-1 text-sm text-muted-foreground">
                         Vence {dateLabel(p.data_vencimento)} · {money(Number(p.valor_previsto))}
@@ -323,6 +329,7 @@ function CarroPage() {
                         <span className={`rounded-full px-2 py-0.5 text-xs ${statusClass(st)}`}>
                           {STATUS_LABEL[st]}
                         </span>
+                        <AnexosDialog entityType="carro_parcela" entityId={p.id} />
                       </TableCell>
                       <TableCell>
                         {p.pago ? (

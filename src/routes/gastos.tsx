@@ -1,3 +1,5 @@
+import { useFinanceAccess } from "@/hooks/useFinanceAccess";
+import { AnexosDialog } from "@/components/app/AnexosDialog";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -57,11 +59,12 @@ function GastosPage() {
   const [ordem, setOrdem] = useState<"asc" | "desc">("asc");
 
   const { data: perfil, isLoading: perfilLoading } = useQuery(meuPerfilQuery);
-  const isLarisse = (perfil?.nome ?? "").trim().toLowerCase().startsWith("larisse");
+  const access = useFinanceAccess();
+  const isLarisse = access.gastos;
 
   useEffect(() => {
-    if (!perfilLoading && perfil && !isLarisse) navigate({ to: "/" });
-  }, [perfilLoading, perfil, isLarisse, navigate]);
+    if (access.ready && !isLarisse) navigate({ to: "/" });
+  }, [access.ready, isLarisse, navigate]);
 
   const qcFatura = useQueryClient();
   const { data: gastos = [] } = useQuery(gastosQuery);
@@ -194,7 +197,7 @@ function GastosPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  if (perfilLoading || !isLarisse) {
+  if (!access.ready || !isLarisse) {
     return (
       <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">
         Carregando…
@@ -312,6 +315,7 @@ function GastosPage() {
                   <TableCell className="num text-right font-medium">{money(Number(r.valor))}</TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">
+                      <AnexosDialog entityType="recebivel" entityId={r.id} />
                       <RecebivelDialog
                         mes={mes}
                         recebivel={r}
@@ -410,6 +414,7 @@ function GastosPage() {
                 <TableCell className="num text-right font-medium">{money(Number(g.valor))}</TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-1">
+                    <AnexosDialog entityType="gasto" entityId={g.id} />
                     <GastoDialog
                       mes={mes}
                       gasto={g}

@@ -413,6 +413,34 @@ export type Database = {
         }
         Relationships: []
       }
+      financeiro_historico: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+        }
+        Relationships: []
+      }
       gasto_categorias: {
         Row: {
           created_at: string
@@ -754,13 +782,49 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      finance_installment_shares: {
+        Row: {
+          cartao_id: string | null
+          mes_referencia: string | null
+          parcela_id: string | null
+          responsavel_id: string | null
+          status: Database["public"]["Enums"]["installment_status"] | null
+          valor_responsavel: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "parcelas_cartao_id_fkey"
+            columns: ["cartao_id"]
+            isOneToOne: false
+            referencedRelation: "cartoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       can_read_shared_finances: {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      edit_finance_series: {
+        Args: { _future: boolean; _id: string; _payload: Json; _table: string }
+        Returns: number
+      }
+      finance_year_summary: {
+        Args: { _responsavel: string; _year: number }
+        Returns: {
+          a_receber: number
+          carro: number
+          cartoes: number
+          cartoes_pessoais: number
+          fora: number
+          mes: string
+          recebido: number
+        }[]
+      }
+      has_finance_area: { Args: { _area: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

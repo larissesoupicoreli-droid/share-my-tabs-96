@@ -46,6 +46,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -62,8 +64,8 @@
 }
 
 :root {
-  --radius: 0.875rem;
-  --background: oklch(0.985 0.006 300);
+  --radius: 1rem;
+  --background: oklch(0.976 0.007 300);
   --foreground: oklch(0.22 0.035 300);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.22 0.035 300);
@@ -74,9 +76,9 @@
   --secondary: oklch(0.945 0.02 300);
   --secondary-foreground: oklch(0.34 0.09 300);
   --muted: oklch(0.955 0.01 300);
-  --muted-foreground: oklch(0.52 0.025 300);
-  --accent: oklch(0.78 0.13 78);
-  --accent-foreground: oklch(0.24 0.05 90);
+  --muted-foreground: oklch(0.48 0.025 300);
+  --accent: oklch(0.95 0.025 300);
+  --accent-foreground: oklch(0.34 0.09 300);
   --destructive: oklch(0.55 0.19 25);
   --destructive-foreground: oklch(0.985 0.01 95);
   --border: oklch(0.9 0.015 300);
@@ -95,13 +97,17 @@
   --sidebar-accent-foreground: oklch(0.96 0.01 300);
   --sidebar-border: oklch(0.38 0.07 300);
   --sidebar-ring: oklch(0.78 0.13 78);
+  --success: oklch(0.46 0.11 160);
+  --warning: oklch(0.50 0.13 65);
   --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --gradient-brand: linear-gradient(135deg, oklch(0.38 0.15 300), oklch(0.52 0.17 325));
-  --shadow-card: 0 1px 2px oklch(0.22 0.035 300 / 6%), 0 10px 30px -12px oklch(0.22 0.035 300 / 14%);
+  --gradient-brand: linear-gradient(120deg, oklch(0.36 0.13 300), oklch(0.47 0.16 312));
+  --shadow-card: 0 2px 6px oklch(0.22 0.035 300 / 2%), 0 8px 24px -16px oklch(0.22 0.035 300 / 12%);
 }
 
 .dark {
+  --success: oklch(0.76 0.14 160);
+  --warning: oklch(0.80 0.13 75);
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
   --card: oklch(0.208 0.042 265.755);
@@ -176,4 +182,24 @@
     background-image: none;
     color: var(--color-foreground);
   }
+}
+
+@utility month-toolbar {
+  position: sticky;
+  top: 6rem;
+  z-index: 20;
+  width: fit-content;
+  border-radius: var(--radius-xl);
+  background: var(--background);
+  padding: 0.5rem;
+}
+@utility status-paid { color: var(--success); background: color-mix(in oklab, var(--success) 10%, transparent); }
+@utility status-pending { color: var(--warning); background: color-mix(in oklab, var(--warning) 10%, transparent); }
+@media (max-width: 639px) { .month-toolbar { top: 8.75rem; } }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body { background: var(--card); print-color-adjust: exact; }
+  aside, header, .month-toolbar { position: static !important; }
+  .surface-card { box-shadow: none; break-inside: avoid; }
+  button, [role=combobox] { display: none !important; }
 }
