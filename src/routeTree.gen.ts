@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AcessosRouteImport } from './routes/acessos'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CarroRouteImport } from './routes/carro'
 import { Route as CartoesRouteImport } from './routes/cartoes'
@@ -18,10 +19,16 @@ import { Route as FaturaRouteImport } from './routes/fatura'
 import { Route as FuturoRouteImport } from './routes/futuro'
 import { Route as GastosRouteImport } from './routes/gastos'
 import { Route as MeuFinanceiroRouteImport } from './routes/meu-financeiro'
+import { Route as RelatoriosRouteImport } from './routes/relatorios'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcessosRoute = AcessosRouteImport.update({
+  id: '/acessos',
+  path: '/acessos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -64,9 +71,15 @@ const MeuFinanceiroRoute = MeuFinanceiroRouteImport.update({
   path: '/meu-financeiro',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RelatoriosRoute = RelatoriosRouteImport.update({
+  id: '/relatorios',
+  path: '/relatorios',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/acessos': typeof AcessosRoute
   '/auth': typeof AuthRoute
   '/carro': typeof CarroRoute
   '/cartoes': typeof CartoesRoute
@@ -75,9 +88,11 @@ export interface FileRoutesByFullPath {
   '/futuro': typeof FuturoRoute
   '/gastos': typeof GastosRoute
   '/meu-financeiro': typeof MeuFinanceiroRoute
+  '/relatorios': typeof RelatoriosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/acessos': typeof AcessosRoute
   '/auth': typeof AuthRoute
   '/carro': typeof CarroRoute
   '/cartoes': typeof CartoesRoute
@@ -86,10 +101,12 @@ export interface FileRoutesByTo {
   '/futuro': typeof FuturoRoute
   '/gastos': typeof GastosRoute
   '/meu-financeiro': typeof MeuFinanceiroRoute
+  '/relatorios': typeof RelatoriosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/acessos': typeof AcessosRoute
   '/auth': typeof AuthRoute
   '/carro': typeof CarroRoute
   '/cartoes': typeof CartoesRoute
@@ -98,11 +115,13 @@ export interface FileRoutesById {
   '/futuro': typeof FuturoRoute
   '/gastos': typeof GastosRoute
   '/meu-financeiro': typeof MeuFinanceiroRoute
+  '/relatorios': typeof RelatoriosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/acessos'
     | '/auth'
     | '/carro'
     | '/cartoes'
@@ -111,9 +130,11 @@ export interface FileRouteTypes {
     | '/futuro'
     | '/gastos'
     | '/meu-financeiro'
+    | '/relatorios'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/acessos'
     | '/auth'
     | '/carro'
     | '/cartoes'
@@ -122,9 +143,11 @@ export interface FileRouteTypes {
     | '/futuro'
     | '/gastos'
     | '/meu-financeiro'
+    | '/relatorios'
   id:
     | '__root__'
     | '/'
+    | '/acessos'
     | '/auth'
     | '/carro'
     | '/cartoes'
@@ -133,10 +156,12 @@ export interface FileRouteTypes {
     | '/futuro'
     | '/gastos'
     | '/meu-financeiro'
+    | '/relatorios'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AcessosRoute: typeof AcessosRoute
   AuthRoute: typeof AuthRoute
   CarroRoute: typeof CarroRoute
   CartoesRoute: typeof CartoesRoute
@@ -145,6 +170,7 @@ export interface RootRouteChildren {
   FuturoRoute: typeof FuturoRoute
   GastosRoute: typeof GastosRoute
   MeuFinanceiroRoute: typeof MeuFinanceiroRoute
+  RelatoriosRoute: typeof RelatoriosRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -154,6 +180,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/acessos': {
+      id: '/acessos'
+      path: '/acessos'
+      fullPath: '/acessos'
+      preLoaderRoute: typeof AcessosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -212,11 +245,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MeuFinanceiroRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/relatorios': {
+      id: '/relatorios'
+      path: '/relatorios'
+      fullPath: '/relatorios'
+      preLoaderRoute: typeof RelatoriosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AcessosRoute: AcessosRoute,
   AuthRoute: AuthRoute,
   CarroRoute: CarroRoute,
   CartoesRoute: CartoesRoute,
@@ -225,6 +266,7 @@ const rootRouteChildren: RootRouteChildren = {
   FuturoRoute: FuturoRoute,
   GastosRoute: GastosRoute,
   MeuFinanceiroRoute: MeuFinanceiroRoute,
+  RelatoriosRoute: RelatoriosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

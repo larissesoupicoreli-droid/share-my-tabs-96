@@ -1,4 +1,5 @@
 import { parseValor } from "@/lib/finance";
+import { recurringReceiptState } from "@/lib/financial-tools";
 import { useEffect, useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
@@ -27,6 +28,7 @@ export function RecebivelDialog({
 }) {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [editarFuturos, setEditarFuturos] = useState(false);
   const inicial = () => ({
     descricao: recebivel?.descricao ?? "",
     valor: recebivel ? String(recebivel.valor).replace(".", ",") : "",
@@ -43,7 +45,7 @@ export function RecebivelDialog({
     setF((previous) => ({ ...previous, [key]: value }));
 
   useEffect(() => {
-    if (open) setF(inicial());
+    if (open) { setF(inicial()); setEditarFuturos(false); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, mes, recebivel?.id]);
 
@@ -63,9 +65,9 @@ export function RecebivelDialog({
       };
 
       if (modo === "editar" && recebivel) {
-        const { data, error } = await supabase.from("recebiveis").update(payload).eq("id", recebivel.id).select("id");
+        const { data, error } = await supabase.rpc("edit_finance_series", { _table: "recebiveis", _id: recebivel.id, _future: editarFuturos, _payload: payload });
         if (error) throw new Error(error.message);
-        if (!data?.length) throw new Error("Não foi possível salvar esta receita.");
+        if (!data) throw new Error("Não foi possível salvar esta receita.");
         return;
       }
 
@@ -78,6 +80,7 @@ export function RecebivelDialog({
       const serieId = f.recorrente ? crypto.randomUUID() : null;
       const rows = Array.from({ length: totalMeses }, (_, index) => ({
         ...payload,
+        ...recurringReceiptState(index, payload.status, payload.data_recebimento),
         data_prevista: addMonthsToDate(f.dataPrevista, index),
         mes_referencia: addMonths(`${f.mesRef.slice(0, 7)}-01`, index),
         created_by: userData.user.id,
@@ -90,7 +93,7 @@ export function RecebivelDialog({
     },
     onSuccess: () => {
       toast.success(modo === "editar" ? "Receita atualizada." : f.recorrente ? `${f.meses} receitas mensais criadas.` : "Receita lançada.");
-      qc.invalidateQueries({ queryKey: ["recebiveis"] });
+      qc.invalidateQueries();
       setOpen(false);
     },
     onError: (error: Error) => toast.error(error.message),
@@ -160,6 +163,7 @@ export function RecebivelDialog({
               <p className="text-xs text-muted-foreground">Exemplo: 12 cria esta receita no mês escolhido e nos 11 meses seguintes.</p>
             </div>
           ) : null}
+          {modo === "editar" && recebivel?.recorrencia_id ? <div className="grid gap-2 sm:col-span-2"><Label htmlFor="receita-edit-scope">Aplicar alterações</Label><Select value={editarFuturos ? "futuros" : "mes"} onValueChange={v => setEditarFuturos(v === "futuros")}><SelectTrigger id="receita-edit-scope"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="mes">Somente este mês</SelectItem><SelectItem value="futuros">Este mês e os próximos da série</SelectItem></SelectContent></Select><p className="text-xs text-muted-foreground">Nos próximos meses, altera descrição, valor e observação, sem mexer nas datas ou nas receitas já recebidas. A situação de recebimento muda somente neste mês.</p></div> : null}
         </div>
         <Button size="lg" onClick={() => salvar.mutate()} disabled={salvar.isPending}>
           {salvar.isPending ? "Salvando…" : modo === "editar" ? "Salvar alterações" : "Salvar receita"}

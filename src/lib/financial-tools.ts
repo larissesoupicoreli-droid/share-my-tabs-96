@@ -1,4 +1,5 @@
 import { addMonths, dateLabel, money, parseValor } from './finance';
+import type { Compra, Parcela } from './data';
 
 export function safeCsv(rows: (string | number | null)[][]) {
   return '\uFEFF' + rows.map(row => row.map(value => {
@@ -37,6 +38,12 @@ export function parseInvoiceLines(lines: string[], referenceMonth: string): Invo
 }
 export function seriesTargets<T extends { id: string; recorrencia_id: string | null; mes_referencia: string; status?: string }>(rows: T[], source: T, future: boolean) {
   return rows.filter(row => row.id === source.id || (future && source.recorrencia_id !== null && row.recorrencia_id === source.recorrencia_id && row.mes_referencia > source.mes_referencia && row.status !== 'recebido'));
+}
+export function invoiceDuplicate(row: InvoiceCandidate, card: string, month: string, purchases: Pick<Compra, 'id' | 'descricao' | 'data_compra'>[], parts: Pick<Parcela, 'compra_id' | 'cartao_id' | 'mes_referencia' | 'numero' | 'valor'>[]) {
+  return parts.some(p => p.cartao_id === card && p.mes_referencia === month && p.numero === row.numero && Math.round(Number(p.valor) * 100) === Math.round(row.valor * 100) && purchases.some(c => c.id === p.compra_id && c.descricao.trim().toLowerCase() === row.descricao.trim().toLowerCase() && c.data_compra === row.data));
+}
+export function recurringReceiptState(index: number, status: 'recebido' | 'a_receber', date: string | null) {
+  return { status: index === 0 ? status : 'a_receber' as const, data_recebimento: index === 0 ? date : null };
 }
 export function reminderState(date: string, today: string, paid: boolean): 'atrasado' | 'proximo' | null {
   if (paid) return null;

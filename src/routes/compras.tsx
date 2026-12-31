@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/AppShell";
 import { MonthPicker } from "@/components/app/MonthPicker";
 import { EditarCompraDialog } from "@/components/app/EditarCompraDialog";
+import { ImportarFaturaDialog } from "@/components/app/ImportarFaturaDialog";
 import { cartoesQuery, categoriasQuery, comprasQuery, parcelasQuery, rateiosQuery, responsaveisQuery } from "@/lib/data";
 import { dateLabel, money } from "@/lib/finance";
 import { useMesAtivo } from "@/hooks/useMesAtivo";
@@ -90,6 +91,7 @@ function ComprasPage() {
     <AppShell title="Compras" subtitle="Lançamentos do mês selecionado">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <MonthPicker value={mes} onChange={setMes} />
+        <ImportarFaturaDialog mes={mes} />
         <div className="flex gap-6 text-sm">
           <span>Previsto <strong className="num">{money(total)}</strong></span>
           <span>Pendente <strong className="num">{money(total - pago)}</strong></span>

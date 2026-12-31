@@ -832,6 +832,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      import_reviewed_invoice: {
+        Args: { _card: string; _month: string; _person: string; _rows: Json }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "member"

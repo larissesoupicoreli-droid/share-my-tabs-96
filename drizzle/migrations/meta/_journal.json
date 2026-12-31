@@ -57,6 +57,13 @@
       "when": 1798508521778,
       "tag": "0007_finance_reports_history_and_series",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798683100938,
+      "tag": "0008_import_reviewed_invoice",
+      "breakpoints": true
     }
   ]
 }

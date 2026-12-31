@@ -17,6 +17,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { readAllPages } from "@/lib/readAllPages";
+import { invoiceExport, downloadFile } from "@/lib/financial-tools";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -171,8 +172,9 @@ function FaturaPage() {
           </Select>
           <MonthPicker value={mes} onChange={setMes} />
         </div>
+        <Button variant="outline" onClick={() => downloadFile(invoiceExport(shares.map(s => ({ descricao: s.compra?.descricao ?? '', responsavel: nomeResp(s.responsavel_id), valor: s.valor, data: s.compra?.data_compra ?? s.parcela.data_prevista, parcela: `${s.parcela.numero}/${s.parcela.total}`, status: s.parcela.status }))), `fatura-${mes}-${cartao?.nome ?? 'cartao'}.csv`)}>Exportar CSV</Button>
         <Button variant="outline" className="gap-2" onClick={() => window.print()}>
-          <FileDown className="size-4" /> Exportar PDF
+          <FileDown className="size-4" /> Imprimir / salvar PDF
         </Button>
       </div>
 
@@ -243,7 +245,8 @@ function FaturaPage() {
           <Input
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
-            placeholder="Buscar compra…"
+            aria-label="Pesquisar na fatura"
+            placeholder="Compra, pessoa, valor, data…"
             className="pl-9"
           />
         </div>

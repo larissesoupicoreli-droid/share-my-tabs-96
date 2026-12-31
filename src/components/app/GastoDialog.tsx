@@ -49,6 +49,7 @@ export function GastoDialog({
 
   const [f, setF] = useState(inicial);
   const [novaCategoria, setNovaCategoria] = useState("");
+  const [editarFuturos, setEditarFuturos] = useState(false);
   const set = <K extends keyof ReturnType<typeof inicial>>(k: K, v: ReturnType<typeof inicial>[K]) =>
     setF((p) => ({ ...p, [k]: v }));
 
@@ -56,6 +57,7 @@ export function GastoDialog({
     if (open) {
       setF(inicial());
       setNovaCategoria("");
+      setEditarFuturos(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, mes, gasto?.id]);
@@ -90,9 +92,9 @@ export function GastoDialog({
       };
 
       if (modo === "editar" && gasto) {
-        const { data, error } = await supabase.from("gastos").update(payload).eq("id", gasto.id).select("id");
+        const { data, error } = await supabase.rpc("edit_finance_series", { _table: "gastos", _id: gasto.id, _future: editarFuturos, _payload: payload });
         if (error) throw new Error(error.message);
-        if (!data?.length) throw new Error("Não foi possível salvar (sem permissão para editar este gasto).");
+        if (!data) throw new Error("Não foi possível salvar (sem permissão para editar este gasto).");
         return;
       }
       const { data: userData, error: userError } = await supabase.auth.getUser();
@@ -225,6 +227,7 @@ export function GastoDialog({
               <p className="text-xs text-muted-foreground">Exemplo: 48 cria este gasto no mês escolhido e nos 47 meses seguintes.</p>
             </div>
           ) : null}
+          {modo === "editar" && gasto?.recorrencia_id ? <div className="grid gap-2 sm:col-span-2"><Label htmlFor="gasto-edit-scope">Aplicar alterações</Label><Select value={editarFuturos ? "futuros" : "mes"} onValueChange={v => setEditarFuturos(v === "futuros")}><SelectTrigger id="gasto-edit-scope"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="mes">Somente este mês</SelectItem><SelectItem value="futuros">Este mês e os próximos da série</SelectItem></SelectContent></Select><p className="text-xs text-muted-foreground">Nos próximos meses, altera descrição, valor, categoria, responsável, forma de pagamento e observação. As datas de cada mês são mantidas.</p></div> : null}
         </div>
 
         <Button size="lg" onClick={() => salvar.mutate()} disabled={salvar.isPending}>
