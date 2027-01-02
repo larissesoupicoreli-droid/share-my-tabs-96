@@ -24,8 +24,9 @@ export function ImportarFaturaDialog({ mes }: { mes: string }) {
     if (file.type !== 'application/pdf' || !file.size || file.size > 10 * 1024 * 1024) throw new Error('Escolha um PDF de até 10 MB.');
     const pdfjs = await import('pdfjs-dist');
     const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url'); pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
-    const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+    const loadingTask = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
     try {
+      const doc = await loadingTask.promise;
       if (doc.numPages > 50) throw new Error('Use uma fatura de até 50 páginas.');
       const lines: string[] = [];
       for (let i = 1; i <= doc.numPages; i++) {
@@ -41,11 +42,13 @@ export function ImportarFaturaDialog({ mes }: { mes: string }) {
         if (line) lines.push(line);
       }
       return lines.join('\n');
-    } finally { await doc.destroy(); }
+    } finally { await loadingTask.destroy(); }
   }, onSuccess: value => { setText(value); setRows([]); toast.success('Texto extraído. Clique em Revisar lançamentos.'); }, onError: () => toast.error('Não foi possível ler o PDF. Use um PDF com texto ou cole as linhas da fatura abaixo.') });
   const save = useMutation({ mutationFn: async () => {
     if (!card || !selected.length || selected.length > 100) throw new Error('Escolha o cartão e de 1 a 100 compras para importar.');
-    const { data, error } = await supabase.rpc('import_reviewed_invoice', { _card: card, _month: reference, _person: person === 'sem' ? null : person, _rows: selected.map(({ selected: _, ...row }) => row) });
+    // The SQL function accepts NULL; generated RPC argument types omit that nullability.
+    const responsible = person === 'sem' ? null as unknown as string : person;
+    const { data, error } = await supabase.rpc('import_reviewed_invoice', { _card: card, _month: reference, _person: responsible, _rows: selected.map(({ selected: _, ...row }) => row) });
     if (error) throw new Error('Não foi possível importar. Confira os dados e suas permissões. Nenhum lançamento parcial foi salvo.');
     return data;
   }, onSuccess: async data => { await qc.invalidateQueries(); toast.success(`Importação concluída: ${typeof data === 'object' && data !== null && !Array.isArray(data) ? data['importadas'] : ''} compras. Duplicidades foram ignoradas.`); setOpen(false); setRows([]); setText(''); }, onError: (e: Error) => toast.error(e.message) });
