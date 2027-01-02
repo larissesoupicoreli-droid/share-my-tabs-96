@@ -32,7 +32,7 @@ export function AnexosDialog({ entityType, entityId }: { entityType: 'compra' | 
   const download = useMutation({ mutationFn: async (item: { file_path: string; file_name: string }) => {
     const { data, error } = await supabase.storage.from('comprovantes').createSignedUrl(item.file_path,60,{ download: item.file_name });
     if (error || !data) throw new Error('Não foi possível abrir o comprovante.');
-    const a = document.createElement('a'); a.href = data.signedUrl; a.target = '_blank'; a.rel = 'noopener'; a.click();
+    const a = document.createElement('a'); a.href = data.signedUrl; document.body.append(a); a.click(); a.remove();
   }, onError: (e: Error) => toast.error(e.message) });
   return <Dialog open={open} onOpenChange={setOpen}><DialogTrigger asChild><Button size="icon" variant="ghost" aria-label="Comprovantes"><Paperclip className="size-4" /></Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>Comprovantes e notas</DialogTitle><DialogDescription>Arquivos privados. Você e as administradoras podem consultar seus anexos.</DialogDescription></DialogHeader>
     <Input aria-label="Adicionar comprovante" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" disabled={upload.isPending} onChange={e => { const f=e.target.files?.[0]; if(f) upload.mutate(f); e.target.value=''; }} />

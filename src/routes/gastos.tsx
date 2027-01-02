@@ -17,6 +17,7 @@ import { Link } from "@tanstack/react-router";
 import { cartoesQuery, comprasQuery, parcelasQuery, rateiosQuery, responsaveisQuery, shareRows } from "@/lib/data";
 import { gastoCategoriasQuery, gastosQuery, meuPerfilQuery, paymentLabel } from "@/lib/gastos";
 import { dateLabel, money, monthLabel } from "@/lib/finance";
+import { downloadFile, safeCsv } from "@/lib/financial-tools";
 import { useMesAtivo } from "@/hooks/useMesAtivo";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -67,15 +68,15 @@ function GastosPage() {
   }, [access.ready, isLarisse, navigate]);
 
   const qcFatura = useQueryClient();
-  const { data: gastos = [] } = useQuery(gastosQuery);
-  const { data: categorias = [] } = useQuery(gastoCategoriasQuery);
-  const { data: parcelasAll = [] } = useQuery(parcelasQuery);
-  const { data: compras = [] } = useQuery(comprasQuery);
-  const { data: rateios = [] } = useQuery(rateiosQuery);
-  const { data: cartoes = [] } = useQuery(cartoesQuery);
-  const { data: responsaveis = [] } = useQuery(responsaveisQuery);
-  const { data: recebiveis = [] } = useQuery(recebiveisQuery);
-  const { data: carroParcelas = [] } = useQuery(carroParcelasQuery);
+  const { data: gastos = [], isSuccess: gastosLoaded } = useQuery(gastosQuery);
+  const { data: categorias = [], isSuccess: categoriesLoaded } = useQuery(gastoCategoriasQuery);
+  const { data: parcelasAll = [], isSuccess: partsLoaded } = useQuery(parcelasQuery);
+  const { data: compras = [], isSuccess: purchasesLoaded } = useQuery(comprasQuery);
+  const { data: rateios = [], isSuccess: splitsLoaded } = useQuery(rateiosQuery);
+  const { data: cartoes = [], isSuccess: cardsLoaded } = useQuery(cartoesQuery);
+  const { data: responsaveis = [], isSuccess: peopleLoaded } = useQuery(responsaveisQuery);
+  const { data: recebiveis = [], isSuccess: incomeLoaded } = useQuery(recebiveisQuery);
+  const { data: carroParcelas = [], isSuccess: carLoaded } = useQuery(carroParcelasQuery);
 
   // Controle da Larisse: cartões mostram somente a parte dela em cada fatura.
   const larisseId = responsaveis.find((r) => r.nome.trim().toLowerCase() === "larisse")?.id ?? null;
@@ -169,6 +170,19 @@ function GastosPage() {
     .filter((r) => r.status === "a_receber")
     .reduce((s, r) => s + Number(r.valor), 0);
   const saldoMes = totalRecebido - totalMes;
+  const exportReady = gastosLoaded && categoriesLoaded && partsLoaded && purchasesLoaded && splitsLoaded && cardsLoaded && peopleLoaded && incomeLoaded && carLoaded;
+  const exportMonth = () => downloadFile(safeCsv([
+    ["Fechamento", monthLabel(mes), "Valor"],
+    ["Cartões (parte da Larisse)", null, totalCartoes],
+    ["Fora do cartão", null, totalFora], ["Carro", null, totalCarro],
+    ["Total de despesas", null, totalMes], ["Recebido", null, totalRecebido],
+    ["A receber", null, totalAReceber], ["Saldo (recebido menos despesas)", null, saldoMes],
+    [], ["Tipo", "Descrição", "Valor", "Data", "Categoria / situação"],
+    ...porCartao.map(c => ["Cartão", c.nome, c.total, mes, "Parte da Larisse"]),
+    ...gastos.filter(g => g.mes_referencia === mes).map(g => ["Gasto", g.descricao, Number(g.valor), g.data_gasto, catNome(g.categoria_id)]),
+    ...carroMes.map(p => ["Carro", `Parcela ${p.numero}/${p.total}`, Number(p.valor_previsto), p.data_vencimento, statusLabel[parcelaStatus(p, hojeStr)]]),
+    ...receitasMes.map(r => ["Receita", r.descricao, Number(r.valor), r.data_prevista, r.status === "recebido" ? "Recebido" : "A receber"]),
+  ]), `fechamento-${mes.slice(0, 7)}.csv`);
 
   const excluirReceita = useMutation({
     mutationFn: async (id: string) => {
@@ -209,7 +223,7 @@ function GastosPage() {
     <AppShell title="Gastos do mês" subtitle={`Controle da Larisse — ${monthLabel(mes)}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <MonthPicker value={mes} onChange={setMes} />
-        <GastoDialog mes={mes} />
+        <div className="flex flex-wrap gap-2 print:hidden"><Button variant="outline" disabled={!exportReady} onClick={exportMonth}>Exportar fechamento CSV</Button><Button variant="outline" disabled={!exportReady} onClick={() => window.print()}>Imprimir / salvar PDF</Button><GastoDialog mes={mes} /></div>
       </div>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-3">

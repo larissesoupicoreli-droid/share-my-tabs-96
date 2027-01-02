@@ -146,19 +146,19 @@ export function GastoDialog({
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-2 sm:col-span-2">
             <Label>Descrição</Label>
-            <Input value={f.descricao} onChange={(e) => set("descricao", e.target.value)} placeholder="Cabelo" />
+            <Input aria-label="Descrição" value={f.descricao} onChange={(e) => set("descricao", e.target.value)} placeholder="Cabelo" />
           </div>
           <div className="grid gap-2">
             <Label>Valor (R$)</Label>
-            <Input value={f.valor} onChange={(e) => set("valor", e.target.value)} inputMode="decimal" placeholder="400,00" />
+            <Input aria-label="Valor (R$)" value={f.valor} onChange={(e) => set("valor", e.target.value)} inputMode="decimal" placeholder="400,00" />
           </div>
           <div className="grid gap-2">
             <Label>Data</Label>
-            <Input type="date" value={f.data} onChange={(e) => set("data", e.target.value)} />
+            <Input aria-label="Data" type="date" value={f.data} onChange={(e) => set("data", e.target.value)} />
           </div>
           <div className="grid gap-2">
             <Label>Mês do controle</Label>
-            <Input
+            <Input aria-label="Mês do controle"
               type="month"
               value={f.mesRef.slice(0, 7)}
               onChange={(e) => set("mesRef", e.target.value ? `${e.target.value}-01` : f.mesRef)}
@@ -209,7 +209,7 @@ export function GastoDialog({
           </div>
           <div className="grid gap-2 sm:col-span-2">
             <Label>Observação</Label>
-            <Textarea value={f.observacao} onChange={(e) => set("observacao", e.target.value)} rows={2} />
+            <Textarea aria-label="Observação" value={f.observacao} onChange={(e) => set("observacao", e.target.value)} rows={2} />
           </div>
           {modo !== "editar" ? (
             <div className="flex items-center justify-between gap-4 border-t border-border pt-4 sm:col-span-2">

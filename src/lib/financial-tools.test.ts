@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { deepStrictEqual, strictEqual } from 'node:assert';
 import { installmentShares } from './finance';
-import { invoiceDuplicate, parseInvoiceLines, recurringReceiptState, reminderState, safeCsv, seriesTargets } from './financial-tools';
+import { invoiceDuplicate, parseInvoiceLines, recurringReceiptState, reminderState, safeCsv, seriesTargets, validInvoiceCandidate } from './financial-tools';
 
 describe('regras do controle financeiro', () => {
   it('rateio mantém o total exato em centavos e independe do titular do cartão', () => {
@@ -37,5 +37,12 @@ describe('regras do controle financeiro', () => {
   });
   it('CSV protege fórmulas e preserva aspas e números', () => {
     strictEqual(safeCsv([['=1+1', 'a"b', 12]]), '\uFEFF"\'=1+1";"a""b";"12"');
+  });
+  it('a revisão bloqueia datas, valores e parcelas inválidos antes de importar', () => {
+    const row = { descricao: 'Loja', data: '2027-01-02', valor: 123.45, numero: 1, total: 3, selected: true };
+    strictEqual(validInvoiceCandidate(row), true);
+    for (const patch of [{ descricao: ' ' }, { data: '2027-02-30' }, { valor: NaN }, { valor: 1.234 }, { numero: 0 }, { numero: 4 }, { total: 121 }, { total: 1.5 }]) {
+      strictEqual(validInvoiceCandidate({ ...row, ...patch }), false);
+    }
   });
 });

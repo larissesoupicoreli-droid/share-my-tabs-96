@@ -7,7 +7,7 @@ import { downloadFile } from '@/lib/financial-tools';
 
 export function FinancialBackup() {
   const backup = useMutation({ mutationFn: async () => {
-    const tables = ['cartoes', 'responsaveis', 'categorias', 'compras', 'parcelas', 'rateios', 'gastos', 'recebiveis', 'carro_objetivos', 'carro_parcelas', 'fatura_pagamentos', 'fatura_responsavel_pagamentos'] as const;
+    const tables = ['cartoes', 'responsaveis', 'categorias', 'gasto_categorias', 'compras', 'parcelas', 'rateios', 'gastos', 'recebiveis', 'carro_objetivos', 'carro_parcelas', 'fatura_pagamentos', 'fatura_responsavel_pagamentos', 'financeiro_anexos'] as const;
     const entries = await Promise.all(tables.map(async table => [table, await readAllPages((a, b) => supabase.from(table).select('*').order('id').range(a, b))]));
     return JSON.stringify({ formato: 'cartoes-faturas-v1', exportado_em: new Date().toISOString(), dados: Object.fromEntries(entries) }, null, 2);
   }, onError: () => toast.error('Não foi possível preparar a cópia. Nenhum arquivo incompleto será baixado.') });

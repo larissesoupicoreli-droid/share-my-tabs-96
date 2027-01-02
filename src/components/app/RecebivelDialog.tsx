@@ -112,25 +112,25 @@ export function RecebivelDialog({
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-2 sm:col-span-2">
             <Label>Descrição</Label>
-            <Input value={f.descricao} onChange={(event) => set("descricao", event.target.value)} placeholder="Salário, comissão, extras…" />
+            <Input aria-label="Descrição" value={f.descricao} onChange={(event) => set("descricao", event.target.value)} placeholder="Salário, comissão, extras…" />
           </div>
           <div className="grid gap-2">
             <Label>Valor (R$)</Label>
-            <Input value={f.valor} onChange={(event) => set("valor", event.target.value)} inputMode="decimal" placeholder="3.500,00" />
+            <Input aria-label="Valor (R$)" value={f.valor} onChange={(event) => set("valor", event.target.value)} inputMode="decimal" placeholder="3.500,00" />
           </div>
           <div className="grid gap-2">
             <Label>Data prevista</Label>
-            <Input type="date" value={f.dataPrevista} onChange={(event) => set("dataPrevista", event.target.value)} />
+            <Input aria-label="Data prevista" type="date" value={f.dataPrevista} onChange={(event) => set("dataPrevista", event.target.value)} />
           </div>
           <div className="grid gap-2">
             <Label>Mês do controle</Label>
-            <Input type="month" value={f.mesRef.slice(0, 7)} onChange={(event) => set("mesRef", event.target.value ? `${event.target.value}-01` : f.mesRef)} />
+            <Input aria-label="Mês do controle" type="month" value={f.mesRef.slice(0, 7)} onChange={(event) => set("mesRef", event.target.value ? `${event.target.value}-01` : f.mesRef)} />
             <p className="text-xs text-muted-foreground">Entra no fechamento de {monthLabel(f.mesRef)}.</p>
           </div>
           <div className="grid gap-2">
             <Label>Situação</Label>
             <Select value={f.status} onValueChange={(value) => set("status", value as RecebivelStatus)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Situação"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="a_receber">A receber</SelectItem>
                 <SelectItem value="recebido">Recebido</SelectItem>
@@ -140,12 +140,12 @@ export function RecebivelDialog({
           {f.status === "recebido" ? (
             <div className="grid gap-2">
               <Label>Data do recebimento</Label>
-              <Input type="date" value={f.dataRecebimento} onChange={(event) => set("dataRecebimento", event.target.value)} />
+              <Input aria-label="Data do recebimento" type="date" value={f.dataRecebimento} onChange={(event) => set("dataRecebimento", event.target.value)} />
             </div>
           ) : null}
           <div className="grid gap-2 sm:col-span-2">
             <Label>Observação</Label>
-            <Textarea value={f.observacao} onChange={(event) => set("observacao", event.target.value)} rows={2} />
+            <Textarea aria-label="Observação" value={f.observacao} onChange={(event) => set("observacao", event.target.value)} rows={2} />
           </div>
           {modo !== "editar" ? (
             <div className="flex items-center justify-between gap-4 border-t border-border pt-4 sm:col-span-2">

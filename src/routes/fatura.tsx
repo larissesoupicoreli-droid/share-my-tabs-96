@@ -49,11 +49,11 @@ function FaturaPage() {
   const [mes, setMes] = useMesAtivo();
   const [cartaoId, setCartaoId] = useState<string>("");
   const [busca, setBusca] = useState("");
-  const { data: cartoes = [] } = useQuery(cartoesQuery);
-  const { data: responsaveis = [] } = useQuery(responsaveisQuery);
-  const { data: parcelas = [] } = useQuery(parcelasQuery);
-  const { data: compras = [] } = useQuery(comprasQuery);
-  const { data: rateios = [] } = useQuery(rateiosQuery);
+  const { data: cartoes = [], isSuccess: cardsLoaded } = useQuery(cartoesQuery);
+  const { data: responsaveis = [], isSuccess: peopleLoaded } = useQuery(responsaveisQuery);
+  const { data: parcelas = [], isSuccess: partsLoaded } = useQuery(parcelasQuery);
+  const { data: compras = [], isSuccess: purchasesLoaded } = useQuery(comprasQuery);
+  const { data: rateios = [], isSuccess: splitsLoaded } = useQuery(rateiosQuery);
   const { data: categorias = [] } = useQuery(categoriasQuery);
 
   const { data: pagamentosResp = [] } = useQuery({
@@ -130,6 +130,7 @@ function FaturaPage() {
     return [...map.values()].sort((a, b) => b.total - a.total);
   }, [shares, responsaveis]);
 
+  const exportReady = cardsLoaded && peopleLoaded && partsLoaded && purchasesLoaded && splitsLoaded;
   const total = porPessoa.reduce((s, p) => s + p.total, 0);
 
   const sharesFiltradas = useMemo(() => {
@@ -172,8 +173,8 @@ function FaturaPage() {
           </Select>
           <MonthPicker value={mes} onChange={setMes} />
         </div>
-        <Button variant="outline" onClick={() => downloadFile(invoiceExport(shares.map(s => ({ descricao: s.compra?.descricao ?? '', responsavel: nomeResp(s.responsavel_id), valor: s.valor, data: s.compra?.data_compra ?? s.parcela.data_prevista, parcela: `${s.parcela.numero}/${s.parcela.total}`, status: s.parcela.status }))), `fatura-${mes}-${cartao?.nome ?? 'cartao'}.csv`)}>Exportar CSV</Button>
-        <Button variant="outline" className="gap-2" onClick={() => window.print()}>
+        <Button variant="outline" disabled={!exportReady} onClick={() => downloadFile(invoiceExport(shares.map(s => ({ descricao: s.compra?.descricao ?? '', responsavel: nomeResp(s.responsavel_id), valor: s.valor, data: s.compra?.data_compra ?? s.parcela.data_prevista, parcela: `${s.parcela.numero}/${s.parcela.total}`, status: s.parcela.status }))), `fatura-${mes}-${cartao?.nome ?? 'cartao'}.csv`)}>Exportar CSV</Button>
+        <Button variant="outline" disabled={!exportReady} className="gap-2" onClick={() => window.print()}>
           <FileDown className="size-4" /> Imprimir / salvar PDF
         </Button>
       </div>

@@ -15,6 +15,16 @@ export function downloadFile(contents: string, name: string, type = 'text/csv;ch
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 export type InvoiceCandidate = { descricao: string; data: string; valor: number; numero: number; total: number; selected: boolean };
+export function validInvoiceCandidate(row: InvoiceCandidate) {
+  const date = new Date(`${row.data}T00:00:00Z`);
+  return row.descricao.trim().length > 0 && row.descricao.trim().length <= 500
+    && /^\d{4}-\d{2}-\d{2}$/.test(row.data) && !isNaN(date.getTime())
+    && date.toISOString().slice(0, 10) === row.data && row.data >= '2000-01-01' && row.data <= '2100-12-31'
+    && Number.isFinite(row.valor) && row.valor > 0 && row.valor <= 10000000
+    && Math.abs(row.valor * 100 - Math.round(row.valor * 100)) < 0.000001
+    && Number.isInteger(row.numero) && Number.isInteger(row.total)
+    && row.numero >= 1 && row.numero <= row.total && row.total <= 120;
+}
 export function parseInvoiceLines(lines: string[], referenceMonth: string): InvoiceCandidate[] {
   const year = Number(referenceMonth.slice(0, 4));
   const month = Number(referenceMonth.slice(5, 7));
